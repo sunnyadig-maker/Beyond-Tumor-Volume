@@ -1,0 +1,9 @@
+model,feature_file,heldout_auc,ci_low,ci_high,difference_vs_volume,notes
+Volume only,corrected (official outlines),0.71,0.59,0.81,,baseline
+"Volume + texture, averaged",corrected,0.72,,,+0.01 (-0.03 to +0.05),best combination
+"Volume + texture, stacked",corrected,0.71,,,+0.00 (-0.05 to +0.06),
+Texture only,corrected,0.69,,,,75 texture features
+All 107 features (logistic regression),corrected,0.68,,,-0.03 (-0.08 to 0.02),
+Volume only,original file,0.57,0.43,0.7,,original file baseline
+"SVM, all 107 features",original file,0.54,0.41,0.67,-0.03 (-0.09 to 0.03),
+Clinical + volume,original file,0.61,,,+0.04,best on original file

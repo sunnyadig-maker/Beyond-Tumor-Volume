@@ -1,0 +1,5 @@
+cohort,cancer_and_treatment,patients,deaths,median_volume_cm3,c_index_volume,c_index_all_features,c_index_volume_plus_sizefree,folds_features_beat_volume,prognostic_features_before_after_volume
+"Lung1 (NSCLC-Radiomics), re-measured","Lung, radiotherapy",415,368,39.2,0.585,0.583,0.58,54%,7 -> 0
+Stanford (NSCLC Radiogenomics),"Lung, mostly early stage, surgery",144,51,8.1,0.625,0.576,0.598,32%,0 -> 0
+Colorectal-Liver-Metastases,"Colorectal cancer spread to liver, surgery",197,107,9.5,0.588,0.522,0.56,25%,0 -> 0
+HCC-TACE-Seg,"Liver cancer, chemoembolization",96,85,104.3,0.554,0.512,0.494,36%,0 -> 0

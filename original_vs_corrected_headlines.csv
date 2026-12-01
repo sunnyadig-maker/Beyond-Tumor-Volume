@@ -1,0 +1,9 @@
+analysis,metric,original_feature_file,corrected_official_outlines,verdict
+"3-year survival, best model",nested CV AUC,0.64,0.62,unchanged: ties volume either way
+"3-year survival, volume only",nested CV AUC,0.64,0.63,unchanged
+"3-year survival, volume only",held-out AUC,0.57,0.71,re-measured volume is more prognostic
+Squamous vs large cell (XGBoost),nested CV AUC,0.64,0.59,weakened
+Squamous vs large cell (auto),nested CV AUC,0.6,0.57,weakened
+Lymph-node spread (N+ vs N0),nested CV AUC,0.78,0.54,did not survive
+Lymph-node spread (N+ vs N0),held-out AUC,0.81,0.58,did not survive
+Survivor vs non-survivor features,significant after volume adjustment,0,0,unchanged: none
