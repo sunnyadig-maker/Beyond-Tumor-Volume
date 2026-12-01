@@ -1,24 +1,41 @@
-# Result tables
+# Feature extraction (PyRadiomics)
 
-All from the **corrected** features (official GTV-1 outlines) unless a column says otherwise. Generated 28 Nov 2026 from the "Lung1 per-fold AUCs" spreadsheet and the project results files.
+These notebooks turn CT scans and tumour outlines into radiomic features. Each one runs in Google Colab: it installs PyRadiomics, downloads the scans and outlines, measures the features and saves them to a CSV, then deletes the images.
 
-| File | What's in it |
-|---|---|
-| `survival_volume_plus_texture_corrected.csv` | 108 rows. Every task × model: mean AUC and SD at outer 3-, 5- and 10-fold, the all-folds mean, the share of folds beating volume, and sensitivity/specificity at a 0.5 cut-off. Covers 3-year survival and every subtype grouping, for volume-only, texture-only and four volume+texture combinations. |
-| `subtype_groupings_corrected.csv` | 117 rows. All 13 subtype groupings × 9 models (auto, logistic regression, lasso, SVM, random forest, XGBoost, clinical+radiomic, clinical only, volume only), with per-fold means, SDs and share of folds beating volume. |
-| `cross_cohort_size_audit.csv` | The four-cohort Cox analysis: C-index for volume, all features, and volume + size-free features, plus how many features stayed prognostic after volume adjustment. |
-| `heldout_83_summary.csv` | The locked held-out set, scored once. Both feature files. |
-| `original_vs_corrected_headlines.csv` | What the feature correction changed, analysis by analysis. |
-| `survival_per_fold_corrected.csv` | **Every individual outer fold for the survival task:** 486 rows (9 models × 54 folds), each with its AUC, volume's AUC on the same fold, and the difference. This is the file to open if someone asks whether a difference is real. |
+**Settings used everywhere:** PyRadiomics installed from GitHub at commit `8ed5793` (there's no prebuilt package for current Python), default settings (bin width 25, no resampling, original image), all feature classes enabled. That gives the same 107 features in every cohort: shape, first-order, GLCM, GLRLM, GLSZM, GLDM and NGTDM.
 
-## Reading the numbers
+```bash
+pip install "git+https://github.com/AIM-Harvard/pyradiomics.git@8ed579383b44806651c463d5e691f3b2b57522ab"
+```
 
-- **AUC 0.50 is guessing.** 0.70 is modest. Nothing in this project exceeds 0.72.
-- **"Auto" is the honest column** in the subtype table: the inner loop chose the algorithm. "Best of 5" or any single named algorithm is chosen after seeing results, so it flatters radiomics.
-- **"Folds beating volume"** is a paired comparison on the same patients. 50% is a tie.
-- **SD grows with the fold count** (0.06 at 3-fold, 0.08 at 5, 0.12 at 10) because each test fold holds fewer patients. Treat any difference smaller than the SD as noise.
-- **The held-out numbers are the ones to quote.** Cross-validated numbers were used to choose things; the 83 patients were not.
+| Notebook | Cohort | Tumour outline | Output | Used for |
+|---|---|---|---|---|
+| `01_lung1_original_extraction_june2026_HAS_MASK_BUG.ipynb` | Lung1 | Radiation oncologists' RTSTRUCT, read with rt-utils | `radiomic_features.csv` | First analyses. **Superseded** (see below) |
+| `02_lung1_official_outline_extraction.ipynb` | Lung1 | Official GTV-1 outline (DICOM SEG, Imaging Data Commons) | `lung1_gtv_features.csv` | **Main corrected features** |
+| `03_stanford_extraction.ipynb` | Stanford NSCLC Radiogenomics (144 patients) | Expert outline (DICOM SEG) | `stanford_features.csv`, `stanford_clinical_labels.csv` | External test |
+| `04_tumour_and_10mm_ring_features.ipynb` | Lung1 or Stanford | Official outline plus a 10 mm ring around it | `ring_features_<cohort>.csv` | Ring analysis; first re-measurement of Lung1 |
+| `05_filtered_LoG_wavelet_features.ipynb` | Stanford, then Lung1 | Official outline | `filtered_features_<cohort>.csv` | Filtered-feature check (Lung1 run not finished) |
+| `06_lung_pet_ct_dx_extraction.ipynb` | Lung-PET-CT-Dx | AI-made outline ("Nodule" segment) | `lungdx_features.csv` | Subtype check |
+| `07_size_audit_cohorts_crlm_hcc.ipynb` | Colorectal-Liver-Metastases, HCC-TACE-Seg | Expert "mass" segments, merged | `features_crlm.csv`, `features_hcc.csv` | Four-cohort size audit |
 
-## The full per-fold data
+## The mask bug in notebook 01
 
-Every individual fold (4,213 subtype folds, 4,051 volume+texture folds) is in a separate spreadsheet that isn't included here.
+Notebook 01 builds the tumour mask with:
+
+```python
+sitk.GetImageFromArray(mask_array.transpose(2, 1, 0))   # wrong
+```
+
+rt-utils returns masks as (rows, columns, slices), so the correct order is:
+
+```python
+sitk.GetImageFromArray(mask_array.transpose(2, 0, 1))   # right
+```
+
+The wrong order mirrors the outline across each slice's diagonal. The images are square (512 × 512), so no error is raised and the voxel count stays the same, but most first-order and texture features end up measured on lung tissue instead of tumour. The batch loop also takes the first structure with "GTV" in its name rather than GTV-1, and its shape features disagree with the official outlines (Spearman about 0.4). Notebook 01 is kept for the record. All main results use notebook 02's features.
+
+## Notes
+
+- Saved outputs (CT overlay pictures, progress logs) were cleared before upload.
+- Not included: two earlier copies of the Stanford notebook (a 3-patient test run and a near-identical rerun) and an empty notebook.
+- The scans and outlines are public: NSCLC-Radiomics, NSCLC Radiogenomics, Lung-PET-CT-Dx, Colorectal-Liver-Metastases and HCC-TACE-Seg, via TCIA and Imaging Data Commons. Each collection has its own licence.
