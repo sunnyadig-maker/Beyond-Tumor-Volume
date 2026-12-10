@@ -1,4 +1,4 @@
-# Feature extraction (PyRadiomics)
+# Beyond Tumor Volume: A Size-Adjusted Radiomic Machine Learning Audit of Prognostic and Histologic CT Biomarkers in Non-Small Cell Lung Cancer.
 
 These notebooks turn CT scans and tumour outlines into radiomic features. Each one runs in Google Colab: it installs PyRadiomics, downloads the scans and outlines, measures the features and saves them to a CSV, then deletes the images.
 
